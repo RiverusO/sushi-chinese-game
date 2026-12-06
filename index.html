@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sushi 5-Stage Quest: Chinese Radicals & Writing</title>
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    <style>
+        :root {
+            --wood-dark: #5c3a21;
+            --wood-mid: #8b5a2b;
+            --wood-light: #f6e7d8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--wood-light);
+            color: #2d3748;
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            overscroll-behavior: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .kai {
+            font-family: "DFKai-SB", "BiauKai", "KaiTi", "STKaiti", "楷體", serif;
+        }
+
+        /* Header */
+        header {
+            flex: 0 0 auto;
+            background: var(--wood-dark);
+            color: #ffffff;
+            padding: 6px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 50;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .stage-pill {
+            background: #e53e3e;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.86rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 0.86rem;
+        }
+
+        .stat-chip {
+            background: rgba(255, 255, 255, 0.16);
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            color: #ffffff;
+            border: none;
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .action-btn:active { transform: scale(0.95); }
+        #speed-btn { background: #d69e2e; }
+        #fullscreen-btn { background: #3182ce; }
+        #end-game-btn { background: #c53030; }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f6e05e, #68d391);
+            transition: width 0.4s ease-out;
+        }
+
+        /* Main Views */
+        #sushi-view, #writing-view {
+            flex: 1 1 auto;
+            display: none;
+            flex-direction: column;
+            min-height: 0;
+        }
+        #sushi-view.active, #writing-view.active {
+            display: flex;
+        }
+
+        /* ================= SUSHI STAGES (1-4): ENLARGED TOP ================= */
+        #counter-area {
+            flex: 0 0 58%;
+            background: linear-gradient(180deg, #fffaf0 0%, #feebc8 100%);
+            border-bottom: 6px solid var(--wood-mid);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 12px 18px;
+            gap: 16px;
+            min-height: 0;
+            transition: background 0.5s ease;
+        }
+
+        #counter-area.theme-0 { background: linear-gradient(180deg, #fefce8 0%, #fde68a 100%); border-bottom-color: #d97706; }
+        #counter-area.theme-1 { background: linear-gradient(180deg, #fffaf0 0%, #fed7aa 100%); border-bottom-color: #9a3412; }
+        #counter-area.theme-2 { background: linear-gradient(180deg, #fff1f2 0%, #fecdd3 100%); border-bottom-color: #be123c; }
+        #counter-area.theme-3 { background: linear-gradient(180deg, #f5f3ff 0%, #ddd6fe 100%); border-bottom-color: #6d28d9; }
+
+        .customer-zone {
+            flex: 1.15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 440px;
+        }
+
+        .order-bubble {
+            background: #ffffff;
+            border: 3px solid #ed8936;
+            border-radius: 20px;
+            padding: 12px 18px;
+            text-align: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        .order-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 11px 11px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+        }
+
+        .order-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .speak-btn {
+            background: #ed8936;
+            color: #ffffff;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.94rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #c05621;
+        }
+        .speak-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c05621; }
+
+        .layout-badge {
+            font-size: 0.88rem;
+            font-weight: bold;
+            background: #edf2f7;
+            color: #2d3748;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        #pinyin-hint {
+            font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+            font-weight: 800;
+            color: #c53030;
+            line-height: 1.15;
+            margin: 2px 0;
+        }
+
+        #meaning-hint {
+            font-size: clamp(1.1rem, 2.8vw, 1.4rem);
+            font-weight: 700;
+            color: #1a202c;
+            margin: 2px 0;
+            line-height: 1.2;
+        }
+
+        #feedback-line {
+            font-size: 0.92rem;
+            font-weight: bold;
+            color: #2f855a;
+            min-height: 1.3em;
+            margin-top: 2px;
+        }
+
+        .customer-avatar {
+            font-size: clamp(4.2rem, 13vh, 6.2rem);
+            line-height: 1;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+        }
+        .customer-happy { animation: bounceHappy 0.55s ease infinite alternate; }
+
+        @keyframes bounceHappy {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-12px) scale(1.12); }
+        }
+
+        /* Extra-Large Serving Tray */
+        .tray-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 360px;
+        }
+
+        .tray-label {
+            font-size: 0.98rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 6px;
+        }
+
+        #serving-tray {
+            background: #2d3748;
+            border: 5px solid #1a202c;
+            border-radius: 24px;
+            padding: 18px 24px;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            min-width: 240px;
+            min-height: 164px;
+            position: relative;
+        }
+        #serving-tray.layout-LR { flex-direction: row; }
+        #serving-tray.layout-TB { flex-direction: column; padding: 12px 28px; gap: 10px; }
+
+        .tray-slot {
+            width: 90px;
+            height: 90px;
+            border-radius: 16px;
+            border: 3px dashed #a0aec0;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .tray-slot.filled {
+            background: #fffaf0;
+            color: #1a202c;
+            border: 4px solid #f6e05e;
+        }
+        .slot-hint {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.86rem;
+            color: #cbd5e0;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #food-showcase {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: #fefcbf;
+            border: 4px solid #ecc94b;
+            border-radius: 20px;
+            padding: 12px 28px;
+            box-shadow: 0 0 30px rgba(246, 224, 94, 0.92);
+            animation: popFood 0.45s ease forwards;
+        }
+        @keyframes popFood {
+            0% { transform: scale(0.5); opacity: 0.3; }
+            65% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        #food-icon { font-size: 3.8rem; line-height: 1.05; }
+        #food-char { font-size: 2.8rem; font-weight: bold; color: #1a202c; line-height: 1.05; }
+
+        .tray-error {
+            animation: shakeTray 0.42s;
+            border-color: #fc8181 !important;
+        }
+        @keyframes shakeTray {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            75% { transform: translateX(12px); }
+        }
+
+        .clear-btn {
+            margin-top: 8px;
+            background: #718096;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Conveyor Belts */
+        #conveyor-area {
+            flex: 0 0 42%;
+            background: #2d3748;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            padding: 4px 0;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .belt-instruction {
+            text-align: center;
+            color: #fef08a;
+            font-size: 0.86rem;
+            font-weight: bold;
+            padding: 0 10px;
+        }
+
+        .belt-lane {
+            position: relative;
+            width: 100%;
+            height: 78px;
+            background: repeating-linear-gradient(90deg, #4a5568 0 36px, #3b4454 36px 40px);
+            border-top: 4px solid #718096;
+            border-bottom: 4px solid #1a202c;
+            overflow: hidden;
+        }
+
+        .sushi-plate {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35);
+            touch-action: manipulation;
+        }
+        .sushi-plate-inner {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #1a202c;
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .plate-red { background: #e53e3e; border: 3px solid #feb2b2; }
+        .plate-blue { background: #3182ce; border: 3px solid #90cdf4; }
+        .plate-green { background: #38a169; border: 3px solid #9ae6b4; }
+        .plate-gold { background: #d69e2e; border: 3px solid #faf089; }
+        .plate-purple { background: #805ad5; border: 3px solid #d6bcfa; }
+        .plate-picked { opacity: 0.22; pointer-events: none; }
+
+        .plate-bounce {
+            animation: plateReturn 0.4s ease;
+        }
+        @keyframes plateReturn {
+            0% { transform: translateY(-50%) scale(0.4); opacity: 0.3; }
+            65% { transform: translateY(-50%) scale(1.18); opacity: 1; }
+            100% { transform: translateY(-50%) scale(1); opacity: 1; }
+        }
+
+        /* ================= STAGE 5: HANZI WRITER ================= */
+        #writing-view {
+            background: linear-gradient(180deg, #fffaf0 0%, #f6e7d8 100%);
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            gap: 10px;
+        }
+
+        .write-prompt-card {
+            background: #ffffff;
+            border: 3px solid #ed8936;
+            border-radius: 16px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        #write-pinyin {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #c53030;
+        }
+
+        #write-meaning {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        #write-status {
+            font-size: 0.96rem;
+            font-weight: bold;
+            color: #2f855a;
+            min-height: 1.3em;
+            text-align: center;
+        }
+
+        .writer-frame {
+            position: relative;
+            width: 248px;
+            height: 248px;
+            background: #ffffff;
+            border: 4px solid var(--wood-dark);
+            border-radius: 18px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        #structure-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #writer-target {
+            position: relative;
+            z-index: 2;
+            width: 240px;
+            height: 240px;
+        }
+
+        .write-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .w-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+        #trace-btn { background: #805ad5; }
+        #rewrite-btn { background: #718096; }
+
+        /* Modals & Stage Banner */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            animation: popFood 0.35s ease;
+        }
+
+        .modal-card h2 {
+            margin: 0 0 10px 0;
+            color: #c53030;
+            font-size: 1.55rem;
+        }
+
+        .rule-box {
+            background: #fffaf0;
+            border: 2px dashed #ed8936;
+            border-radius: 12px;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #2d3748;
+            margin: 12px 0 16px 0;
+        }
+
+        .order-callout {
+            background: #fefcbf;
+            border: 2px solid #ecc94b;
+            border-radius: 8px;
+            padding: 7px 10px;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #744210;
+        }
+
+        .shop-sign-icon {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .shop-menu-preview {
+            font-size: 2rem;
+            letter-spacing: 6px;
+            margin: 10px 0 14px 0;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .level-up-tag {
+            display: inline-block;
+            background: #fef08a;
+            color: #854d0e;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-summary {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .score-summary p {
+            margin: 5px 0;
+            font-size: 1.06rem;
+            font-weight: bold;
+        }
+
+        .modal-input {
+            width: 88%;
+            padding: 10px;
+            font-size: 1.05rem;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            text-align: center;
+            margin: 6px 0 14px 0;
+            outline: none;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .green-btn {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 540px) {
+            #counter-area { padding: 8px; gap: 8px; }
+            #serving-tray { min-width: 168px; min-height: 124px; padding: 10px; gap: 8px; }
+            .tray-slot { width: 68px; height: 68px; font-size: 2.3rem; }
+            .belt-lane { height: 70px; }
+            .sushi-plate { width: 60px; height: 60px; }
+            .sushi-plate-inner { width: 46px; height: 46px; font-size: 1.65rem; }
+            #food-icon { font-size: 2.8rem; }
+            #food-char { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay">
+        <div class="modal-card">
+            <h2>🍽️ 5-Stage Food & Writing Quest</h2>
+            <div class="rule-box">
+                <p style="margin:0 0 6px 0;"><strong>How to Play (26 Characters + 10 Writing):</strong></p>
+                <p style="margin:0 0 5px 0;">1. 🍽️ <strong>Stages 1–4:</strong> Unlock 4 restaurants! Listen (2 times) and tap two radical plates to serve food.</p>
+                <p style="margin:0 0 5px 0;">2. ✍️ <strong>Stage 5:</strong> Write <strong>10 random characters</strong> on the structural grid with Taiwan MOE stroke-order checking.</p>
+                <div class="order-callout">
+                    👉 Order Rule: Always tap radicals from <strong>Left → Right</strong> (先左而右) or <strong>Top → Bottom</strong> (從上而下)!
+                </div>
+            </div>
+            <button type="button" class="primary-btn" onclick="startGame()">Start Adventure! 🚀</button>
+        </div>
+    </div>
+
+    <!-- Stage Opening / Level Up Banner Overlay -->
+    <div id="stage-banner-overlay" class="overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="level-up-tag" id="banner-tag">Stage 1 Opening</div>
+            <div class="shop-sign-icon" id="banner-icon">🌅</div>
+            <h2 id="banner-title">Morning Breakfast Stand</h2>
+            <p id="banner-desc" style="color:#4a5568; font-weight:bold; margin:6px 0 0 0; font-size:0.95rem;"></p>
+            <div class="shop-menu-preview" id="banner-menu">🥐 🥞 🍳 🥪</div>
+            <button type="button" class="primary-btn green-btn" style="margin-top:0;" onclick="dismissStageBanner()">Open Shop! ✨</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div class="stage-pill" id="stage-pill">Stage 1/5: Breakfast Stand</div>
+            <div class="stats-bar">
+                <span class="stat-chip">Score: <span id="score-count">0</span> / <span id="max-score">36</span></span>
+                <span class="stat-chip">⏱️ <span id="timer">00:00</span></span>
+            </div>
+            <div class="btn-group">
+                <button type="button" id="speed-btn" class="action-btn" onclick="cycleSpeed()">🐇 Normal</button>
+                <button type="button" id="fullscreen-btn" class="action-btn" onclick="toggleFullScreen()">⛶ Full</button>
+                <button type="button" id="end-game-btn" class="action-btn" onclick="endGame(false)">🛑 End</button>
+            </div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+    </header>
+
+    <!-- STAGES 1-4: REVOLVING FOOD COUNTER -->
+    <div id="sushi-view">
+        <div id="counter-area" class="theme-0">
+            <div class="customer-zone">
+                <div class="order-bubble">
+                    <div class="order-row">
+                        <button type="button" class="speak-btn" onclick="speakCurrent(2)">🔊 Listen ×2</button>
+                        <span class="layout-badge" id="layout-badge">Left → Right</span>
+                        <span class="layout-badge" id="stage-progress-badge">1 / 7</span>
+                    </div>
+                    <div id="pinyin-hint">pāi</div>
+                    <div id="meaning-hint">Ready to serve!</div>
+                    <div id="feedback-line"></div>
+                </div>
+                <div class="customer-avatar" id="customer-avatar">🐼</div>
+            </div>
+
+            <div class="tray-zone">
+                <div class="tray-label">Serving Tray (組字區)</div>
+                <div id="serving-tray" class="layout-LR">
+                    <div class="tray-slot kai" id="slot-0" onclick="clearSlot(0)"><span class="slot-hint">Left</span></div>
+                    <div class="tray-slot kai" id="slot-1" onclick="clearSlot(1)"><span class="slot-hint">Right</span></div>
+                    <div id="food-showcase">
+                        <div id="food-icon">🥐</div>
+                        <div id="food-char" class="kai"></div>
+                    </div>
+                </div>
+                <button type="button" class="clear-btn" onclick="clearAllSlots()">↺ Clear Tray</button>
+            </div>
+        </div>
+
+        <div id="conveyor-area">
+            <div class="belt-instruction">👆 Tap two plates in order: Left → Right or Top → Bottom!</div>
+            <div class="belt-lane" id="belt-top"></div>
+            <div class="belt-lane" id="belt-bottom"></div>
+        </div>
+    </div>
+
+    <!-- STAGE 5: HANZI WRITER AUTO-CHECK (10 WORDS, STRICT TAIWAN MOE) -->
+    <div id="writing-view">
+        <div class="write-prompt-card">
+            <button type="button" class="speak-btn" onclick="speakCurrent(2)">🔊 Listen ×2</button>
+            <span id="write-pinyin"></span>
+            <span id="write-meaning"></span>
+            <span class="layout-badge" id="write-layout-badge">Left → Right</span>
+            <span class="layout-badge" id="write-progress-badge">1 / 10</span>
+        </div>
+
+        <div id="write-status">Write the character inside the structure guide!</div>
+
+        <div class="writer-frame">
+            <svg id="structure-bg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div id="writer-target"></div>
+        </div>
+
+        <div class="write-controls">
+            <button type="button" class="w-btn" id="trace-btn" onclick="toggleTraceOutline()">👁️ Show Trace</button>
+            <button type="button" class="w-btn" id="rewrite-btn" onclick="restartCurrentQuiz()">↺ Rewrite</button>
+        </div>
+    </div>
+
+    <!-- End / Score Portal -->
+    <div id="end-overlay" class="overlay" style="display: none;">
+        <div class="modal-card">
+            <h2 id="end-title">🚪 Score Portal</h2>
+            <div class="score-summary">
+                <p>🏆 Total Score: <span id="final-score" style="color:#e53e3e; font-size:1.35rem;">0</span> / <span id="final-max">36</span></p>
+                <p>⏱️ Time Taken: <span id="final-time" style="color:#3182ce;">00:00</span></p>
+                <p>🎯 Mistakes: <span id="final-mistakes" style="color:#d69e2e;">0</span></p>
+            </div>
+            <p id="final-cheer" style="font-weight:bold; color:#2f855a; margin:0 0 12px 0; font-size:0.95rem;"></p>
+            <div id="submit-area">
+                <p style="color:#718096; font-weight:bold; margin:0 0 4px 0; font-size:0.9rem;">Enter your name to send your score:</p>
+                <input type="text" id="student-name" class="modal-input" placeholder="e.g., Alex">
+                <button type="button" class="primary-btn" id="submit-btn" onclick="submitScore()">Submit Score to Teacher</button>
+            </div>
+            <p id="submit-status" style="font-weight:bold; margin:10px 0 0 0; font-size:0.9rem;"></p>
+            <button type="button" class="primary-btn green-btn" id="play-again-btn" onclick="location.reload()" style="display:none;">Play Again 🍣</button>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyffejRgG6qazRRYFn3-9Wpc-MLvcL7AGxdLfot266LGxZF5aHzPuaGTeO3zxlf6EM/exec";
+
+        // Strict Taiwan MOE stroke-order remapping
+        const taiwanStrokeOrderMap = {
+            "右": [1, 0, 2, 3, 4],               // 橫 -> 撇 -> 口
+            "玩": [0, 2, 1, 3, 4, 5, 6, 7],      // 王部: 橫 -> 豎 -> 橫 -> 提
+            "海": [0, 1, 2, 3, 4, 5, 6, 7, 9, 8] // 每部: 兩點寫完後最後一筆寫橫
+        };
+
+        // Excluded from Stage 5 writing because Hanzi Writer merges 阝 into 2 strokes (Taiwan MOE uses 3)
+        const stage5Excluded = new Set(["啊", "陪"]);
+
+        // 26 characters (Traditional & Simplified identical) with Pinyin + English
+        const stageWordBanks = [
+            {
+                pill: "Stage 1/5: Breakfast Stand",
+                bannerTag: "Stage 1 · Grand Opening",
+                icon: "🌅",
+                shopName: "Morning Breakfast Stand",
+                desc: "Serve 7 warm breakfast orders to unlock the Sushi Bar!",
+                themeClass: "theme-0",
+                customers: ["🐼", "🐰", "🐶", "🐱"],
+                foods: ["🥐", "🥞", "🍳", "🥪", "🥯", "🧇", "🥛"],
+                words: [
+                    { char: "拍", pinyin: "pāi", p1: "扌", p2: "白", layout: "LR", meaning: "to clap / pat" },
+                    { char: "左", pinyin: "zuǒ", p1: "𠂇", p2: "工", layout: "TB", meaning: "left" },
+                    { char: "右", pinyin: "yòu", p1: "𠂇", p2: "口", layout: "TB", meaning: "right" },
+                    { char: "你", pinyin: "nǐ", p1: "亻", p2: "尔", layout: "LR", meaning: "you" },
+                    { char: "他", pinyin: "tā", p1: "亻", p2: "也", layout: "LR", meaning: "he / him" },
+                    { char: "休", pinyin: "xiū", p1: "亻", p2: "木", layout: "LR", meaning: "to rest" },
+                    { char: "拿", pinyin: "ná", p1: "合", p2: "手", layout: "TB", meaning: "to take / hold" }
+                ]
+            },
+            {
+                pill: "Stage 2/5: Popular Sushi Bar",
+                bannerTag: "🎉 Stage 1 Clear · Level Up!",
+                icon: "🍣",
+                shopName: "Popular Sushi Bar",
+                desc: "Welcome to the Sushi Bar! Serve 5 fresh sushi orders!",
+                themeClass: "theme-1",
+                customers: ["🦊", "🐻", "🐨", "🐸"],
+                foods: ["🍣", "🍙", "🍤", "🍥", "🍡"],
+                words: [
+                    { char: "的", pinyin: "de", p1: "白", p2: "勺", layout: "LR", meaning: "possessive ('s / of)" },
+                    { char: "分", pinyin: "fēn", p1: "八", p2: "刀", layout: "TB", meaning: "to divide / minute" },
+                    { char: "好", pinyin: "hǎo", p1: "女", p2: "子", layout: "LR", meaning: "good" },
+                    { char: "啊", pinyin: "a", p1: "口", p2: "阿", layout: "LR", meaning: "ah! (exclamation)" },
+                    { char: "多", pinyin: "duō", p1: "夕", p2: "夕", layout: "TB", meaning: "many / much" }
+                ]
+            },
+            {
+                pill: "Stage 3/5: Night Market Diner",
+                bannerTag: "🎉 Stage 2 Clear · Level Up!",
+                icon: "🏮",
+                shopName: "Night Market Diner",
+                desc: "Dinner rush! Serve 9 tasty night market dishes!",
+                themeClass: "theme-2",
+                customers: ["🦁", "🐯", "🐮", "🐷"],
+                foods: ["🍜", "🥟", "🍱", "🍛", "🍢", "🍲", "🍗", "🍚", "🧋"],
+                words: [
+                    { char: "秋", pinyin: "qiū", p1: "禾", p2: "火", layout: "LR", meaning: "autumn / fall" },
+                    { char: "和", pinyin: "hé", p1: "禾", p2: "口", layout: "LR", meaning: "and / with" },
+                    { char: "玩", pinyin: "wán", p1: "王", p2: "元", layout: "LR", meaning: "to play" },
+                    { char: "陪", pinyin: "péi", p1: "阝", p2: "咅", layout: "LR", meaning: "to accompany" },
+                    { char: "到", pinyin: "dào", p1: "至", p2: "刂", layout: "LR", meaning: "to arrive" },
+                    { char: "海", pinyin: "hǎi", p1: "氵", p2: "每", layout: "LR", meaning: "sea / ocean" },
+                    { char: "朋", pinyin: "péng", p1: "月", p2: "月", layout: "LR", meaning: "friend" },
+                    { char: "友", pinyin: "yǒu", p1: "𠂇", p2: "又", layout: "TB", meaning: "friend" },
+                    { char: "起", pinyin: "qǐ", p1: "走", p2: "巳", layout: "LR", meaning: "to rise / get up" }
+                ]
+            },
+            {
+                pill: "Stage 4/5: Royal VIP Banquet",
+                bannerTag: "🎉 Stage 3 Clear · Level Up!",
+                icon: "👑",
+                shopName: "Royal VIP Banquet",
+                desc: "Final restaurant! Serve 5 luxury VIP dishes!",
+                themeClass: "theme-3",
+                customers: ["👑", "🦄", "🐉", "🦉"],
+                foods: ["🦞", "🥩", "🎂", "🍰", "🍨"],
+                words: [
+                    { char: "拉", pinyin: "lā", p1: "扌", p2: "立", layout: "LR", meaning: "to pull" },
+                    { char: "看", pinyin: "kàn", p1: "龵", p2: "目", layout: "TB", meaning: "to look / watch" },
+                    { char: "找", pinyin: "zhǎo", p1: "扌", p2: "戈", layout: "LR", meaning: "to look for / find" },
+                    { char: "青", pinyin: "qīng", p1: "龶", p2: "月", layout: "TB", meaning: "green / blue-green" },
+                    { char: "蛙", pinyin: "wā", p1: "虫", p2: "圭", layout: "LR", meaning: "frog" }
+                ]
+            }
+        ];
+
+        const all26Words = stageWordBanks.flatMap(s => s.words);
+        const allUniqueParts = [...new Set(all26Words.flatMap(w => [w.p1, w.p2]))];
+        const STAGE5_COUNT = 10;
+        const MAX_SCORE = all26Words.length + STAGE5_COUNT; // 26 + 10 = 36
+
+        const plateColors = ["plate-red", "plate-blue", "plate-green", "plate-gold", "plate-purple"];
+        const speedModes = [
+            { label: "🐢 Slow", px: 0.42 },
+            { label: "🐇 Normal", px: 0.78 },
+            { label: "⚡ Fast", px: 1.35 }
+        ];
+        const cheers = [
+            "Delicious! Spot-on character!",
+            "Magnificent work, Chef!",
+            "Wonderful precision! Thank you!",
+            "Brilliant job! Five stars!",
+            "Outstanding! Best dish in town!"
+        ];
+        const finalCheers = [
+            "Master Chef! Your Chinese character recognition and handwriting are impressive!",
+            "Outstanding dedication across all 5 stages! Be very proud of your hard work!",
+            "Fantastic achievement! Your Chinese skills are growing stronger every day!"
+        ];
+
+        // Global State
+        let currentStage = 0; // 0..3 = Food stages, 4 = Writing stage
+        let pendingStageAction = null;
+        let currentQueue = [];
+        let orderIdx = 0;
+        let score = 0;
+        let mistakes = 0;
+        let wrongRecords = [];
+        let speedIdx = 1;
+        let isRunning = false;
+        let isProcessing = false;
+        let currentSpokenChar = "";
+
+        let selectedParts = [null, null];
+        let topPlates = [];
+        let bottomPlates = [];
+        let beltAnimId = null;
+        let startTime = null;
+        let timerInterval = null;
+
+        // Speech repetition control
+        let speechToken = 0;
+        let speechRepeatTimer = null;
+
+        // Stage 5 State
+        let writerInstance = null;
+        let traceVisible = false;
+        let writeHintUsed = false;
+
+        // Audio
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, dur, type = 'sine', delay = 0) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + dur);
+        }
+
+        function playPop() { playTone(520, 0.08, 'sine'); }
+        function playWinTone() {
+            playTone(523.25, 0.14, 'triangle', 0);
+            playTone(659.25, 0.14, 'triangle', 0.1);
+            playTone(783.99, 0.25, 'triangle', 0.2);
+        }
+        function playLevelUpTone() {
+            playTone(523.25, 0.12, 'triangle', 0);
+            playTone(659.25, 0.12, 'triangle', 0.1);
+            playTone(783.99, 0.12, 'triangle', 0.2);
+            playTone(1046.5, 0.35, 'triangle', 0.3);
+        }
+        function playErrTone() {
+            playTone(210, 0.16, 'sawtooth', 0);
+            playTone(170, 0.2, 'sawtooth', 0.14);
+        }
+
+        function stopSpeech() {
+            speechToken++;
+            if (speechRepeatTimer) {
+                clearTimeout(speechRepeatTimer);
+                speechRepeatTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Speak 2 times by default at rate 0.7
+        function speakText(text, times = 2) {
+            currentSpokenChar = text;
+            stopSpeech();
+            if (!('speechSynthesis' in window)) return;
+
+            const myToken = speechToken;
+            const voices = window.speechSynthesis.getVoices();
+            const twVoice = voices.find(item => item.lang.includes('zh-TW') || item.lang.includes('zh_TW'))
+                         || voices.find(item => item.lang.includes('zh'));
+
+            function speakOnce(remaining) {
+                if (myToken !== speechToken || remaining <= 0) return;
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'zh-TW';
+                u.rate = 0.7;
+                if (twVoice) u.voice = twVoice;
+                u.onend = () => {
+                    if (myToken !== speechToken) return;
+                    if (remaining > 1) {
+                        speechRepeatTimer = setTimeout(() => speakOnce(remaining - 1), 500);
+                    }
+                };
+                window.speechSynthesis.speak(u);
+            }
+
+            speakOnce(times);
+        }
+
+        function speakCurrent(times = 2) {
+            if (currentSpokenChar) speakText(currentSpokenChar, times);
+        }
+
+        function shuffle(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function updateHeaderProgress() {
+            document.getElementById('score-count').innerText = score;
+            document.getElementById('max-score').innerText = MAX_SCORE;
+            document.getElementById('progress-bar').style.width = `${Math.round((score / MAX_SCORE) * 100)}%`;
+        }
+
+        function cycleSpeed() {
+            speedIdx = (speedIdx + 1) % speedModes.length;
+            document.getElementById('speed-btn').innerText = speedModes[speedIdx].label;
+        }
+
+        function startGame() {
+            initAudio();
+            document.getElementById('start-overlay').style.display = 'none';
+            score = 0;
+            mistakes = 0;
+            wrongRecords = [];
+            isRunning = true;
+            updateHeaderProgress();
+
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const diff = Math.floor((Date.now() - startTime) / 1000);
+                const m = String(Math.floor(diff / 60)).padStart(2, '0');
+                const s = String(diff % 60).padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+
+            showStageBanner(0);
+        }
+
+        /* ================= STAGE BANNER / LEVEL UP ================= */
+        function showStageBanner(stageIndex) {
+            stopSpeech();
+            if (beltAnimId) cancelAnimationFrame(beltAnimId);
+            playLevelUpTone();
+
+            const overlay = document.getElementById('stage-banner-overlay');
+            if (stageIndex < 4) {
+                const cfg = stageWordBanks[stageIndex];
+                document.getElementById('banner-tag').innerText = cfg.bannerTag;
+                document.getElementById('banner-icon').innerText = cfg.icon;
+                document.getElementById('banner-title').innerText = cfg.shopName;
+                document.getElementById('banner-desc').innerText = cfg.desc;
+                document.getElementById('banner-menu').innerText = cfg.foods.slice(0, 5).join(' ');
+                pendingStageAction = () => enterSushiStage(stageIndex);
+            } else {
+                document.getElementById('banner-tag').innerText = "🎉 All 4 Shops Complete · Final Stage!";
+                document.getElementById('banner-icon').innerText = "✍️";
+                document.getElementById('banner-title').innerText = "Master Writing Studio";
+                document.getElementById('banner-desc').innerText = "Write 10 random characters using Taiwan MOE stroke order!";
+                document.getElementById('banner-menu').innerText = "🖌️ 📜 🏆 ✨";
+                pendingStageAction = () => enterWritingStage();
+            }
+            overlay.style.display = 'flex';
+        }
+
+        function dismissStageBanner() {
+            document.getElementById('stage-banner-overlay').style.display = 'none';
+            if (pendingStageAction) {
+                const fn = pendingStageAction;
+                pendingStageAction = null;
+                fn();
+            }
+        }
+
+        /* ================= STAGES 1-4: REVOLVING FOOD ================= */
+        function enterSushiStage(stageIndex) {
+            currentStage = stageIndex;
+            const stageCfg = stageWordBanks[stageIndex];
+            document.getElementById('stage-pill').innerText = stageCfg.pill;
+            document.getElementById('speed-btn').style.display = 'inline-block';
+
+            const counterEl = document.getElementById('counter-area');
+            counterEl.className = stageCfg.themeClass;
+
+            document.getElementById('writing-view').classList.remove('active');
+            document.getElementById('sushi-view').classList.add('active');
+
+            currentQueue = shuffle(stageCfg.words);
+            orderIdx = 0;
+            loadSushiOrder();
+            startBeltLoop();
+        }
+
+        function loadSushiOrder() {
+            if (orderIdx >= currentQueue.length) {
+                if (currentStage < 3) {
+                    showStageBanner(currentStage + 1);
+                } else {
+                    showStageBanner(4);
+                }
+                return;
+            }
+
+            const stageCfg = stageWordBanks[currentStage];
+            const order = currentQueue[orderIdx];
+            selectedParts = [null, null];
+            isProcessing = false;
+
+            const avatarEl = document.getElementById('customer-avatar');
+            avatarEl.innerText = stageCfg.customers[orderIdx % stageCfg.customers.length];
+            avatarEl.classList.remove('customer-happy');
+
+            document.getElementById('pinyin-hint').innerText = order.pinyin;
+            document.getElementById('meaning-hint').innerText = `"${order.meaning}"`;
+            document.getElementById('layout-badge').innerText = order.layout === 'LR' ? 'Left → Right' : 'Top → Bottom';
+            document.getElementById('stage-progress-badge').innerText = `${orderIdx + 1} / ${currentQueue.length}`;
+            document.getElementById('feedback-line').innerText = "";
+
+            const tray = document.getElementById('serving-tray');
+            tray.className = order.layout === 'LR' ? 'layout-LR' : 'layout-TB';
+            document.getElementById('food-showcase').style.display = 'none';
+            document.getElementById('slot-0').style.display = 'flex';
+            document.getElementById('slot-1').style.display = 'flex';
+            renderSlots();
+
+            populateBelts(order);
+            setTimeout(() => speakText(order.char, 2), 240);
+        }
+
+        function renderSlots() {
+            const order = currentQueue[orderIdx];
+            const labels = order && order.layout === 'TB' ? ['Top', 'Bottom'] : ['Left', 'Right'];
+            for (let i = 0; i < 2; i++) {
+                const slotEl = document.getElementById(`slot-${i}`);
+                if (selectedParts[i]) {
+                    slotEl.classList.add('filled');
+                    slotEl.innerText = selectedParts[i].char;
+                } else {
+                    slotEl.classList.remove('filled');
+                    slotEl.innerHTML = `<span class="slot-hint">${labels[i]}</span>`;
+                }
+            }
+        }
+
+        function populateBelts(order) {
+            const topEl = document.getElementById('belt-top');
+            const botEl = document.getElementById('belt-bottom');
+            topEl.innerHTML = '';
+            botEl.innerHTML = '';
+            topPlates = [];
+            bottomPlates = [];
+
+            const distractors = shuffle(allUniqueParts.filter(p => p !== order.p1 && p !== order.p2)).slice(0, 8);
+            const pool = shuffle([order.p1, order.p2, ...distractors]);
+            const laneWidth = Math.max(window.innerWidth, 420);
+            const spacing = Math.max(laneWidth / 5, 92);
+
+            pool.slice(0, 5).forEach((ch, idx) => topPlates.push(createPlate(ch, idx * spacing, topEl)));
+            pool.slice(5, 10).forEach((ch, idx) => bottomPlates.push(createPlate(ch, idx * spacing, botEl)));
+        }
+
+        function createPlate(char, startX, container) {
+            const div = document.createElement('div');
+            const colorClass = plateColors[Math.floor(Math.random() * plateColors.length)];
+            div.className = `sushi-plate ${colorClass}`;
+            div.innerHTML = `<div class="sushi-plate-inner kai">${char}</div>`;
+            div.style.left = `${startX}px`;
+            container.appendChild(div);
+
+            const plateObj = { char, x: startX, el: div, picked: false };
+            div.addEventListener('click', () => onPlateTap(plateObj));
+            return plateObj;
+        }
+
+        function startBeltLoop() {
+            if (beltAnimId) cancelAnimationFrame(beltAnimId);
+            function tick() {
+                if (!isRunning || currentStage >= 4) return;
+                const laneWidth = Math.max(window.innerWidth, 420);
+                const spacing = Math.max(laneWidth / 5, 92);
+                const totalTrack = spacing * 5;
+                const spd = speedModes[speedIdx].px;
+
+                topPlates.forEach(p => {
+                    p.x += spd;
+                    if (p.x > totalTrack - 70) p.x -= totalTrack;
+                    p.el.style.left = `${p.x}px`;
+                });
+                bottomPlates.forEach(p => {
+                    p.x -= spd;
+                    if (p.x < -70) p.x += totalTrack;
+                    p.el.style.left = `${p.x}px`;
+                });
+
+                beltAnimId = requestAnimationFrame(tick);
+            }
+            beltAnimId = requestAnimationFrame(tick);
+        }
+
+        function onPlateTap(plateObj) {
+            if (isProcessing || plateObj.picked) return;
+            const emptyIdx = selectedParts[0] === null ? 0 : (selectedParts[1] === null ? 1 : -1);
+            if (emptyIdx === -1) return;
+
+            initAudio();
+            playPop();
+            plateObj.picked = true;
+            plateObj.el.classList.add('plate-picked');
+            selectedParts[emptyIdx] = { char: plateObj.char, plateObj };
+            renderSlots();
+
+            if (selectedParts[0] && selectedParts[1]) {
+                isProcessing = true;
+                setTimeout(checkSushiOrder, 200);
+            }
+        }
+
+        function releaseSlot(idx, withBounce = false) {
+            if (!selectedParts[idx]) return;
+            const plateObj = selectedParts[idx].plateObj;
+            plateObj.picked = false;
+            plateObj.el.classList.remove('plate-picked');
+            if (withBounce) {
+                plateObj.el.classList.remove('plate-bounce');
+                void plateObj.el.offsetWidth;
+                plateObj.el.classList.add('plate-bounce');
+            }
+            selectedParts[idx] = null;
+        }
+
+        function clearSlot(idx) {
+            if (isProcessing || !selectedParts[idx]) return;
+            releaseSlot(idx, true);
+            renderSlots();
+        }
+
+        function clearAllSlots() {
+            if (isProcessing) return;
+            releaseSlot(0, true);
+            releaseSlot(1, true);
+            renderSlots();
+        }
+
+        function checkSushiOrder() {
+            const stageCfg = stageWordBanks[currentStage];
+            const order = currentQueue[orderIdx];
+            const c1 = selectedParts[0].char;
+            const c2 = selectedParts[1].char;
+            const feedbackEl = document.getElementById('feedback-line');
+
+            if (c1 === order.p1 && c2 === order.p2) {
+                playWinTone();
+                score++;
+                updateHeaderProgress();
+                speakText(order.char, 1);
+
+                document.getElementById('slot-0').style.display = 'none';
+                document.getElementById('slot-1').style.display = 'none';
+                document.getElementById('food-icon').innerText = stageCfg.foods[orderIdx % stageCfg.foods.length];
+                document.getElementById('food-char').innerText = order.char;
+                document.getElementById('food-showcase').style.display = 'flex';
+
+                document.getElementById('customer-avatar').classList.add('customer-happy');
+                feedbackEl.style.color = '#2f855a';
+                feedbackEl.innerText = cheers[score % cheers.length];
+
+                setTimeout(() => {
+                    orderIdx++;
+                    loadSushiOrder();
+                }, 3000);
+            } else {
+                playErrTone();
+                mistakes++;
+                wrongRecords.push(`S${currentStage + 1}:${order.char}:${c1}+${c2}`);
+
+                const tray = document.getElementById('serving-tray');
+                tray.classList.add('tray-error');
+                feedbackEl.style.color = '#c53030';
+                feedbackEl.innerText = (c1 === order.p2 && c2 === order.p1)
+                    ? "So close! Remember: Left → Right or Top → Bottom."
+                    : "Not quite right! Parts bounced back—try again!";
+
+                setTimeout(() => {
+                    tray.classList.remove('tray-error');
+                    releaseSlot(0, true);
+                    releaseSlot(1, true);
+                    renderSlots();
+                    isProcessing = false;
+                }, 550);
+            }
+        }
+
+        /* ================= STAGE 5: HANZI WRITER (STRICT TAIWAN MOE ONLY) ================= */
+        function enterWritingStage() {
+            currentStage = 4;
+            if (beltAnimId) cancelAnimationFrame(beltAnimId);
+            document.getElementById('stage-pill').innerText = "Stage 5/5: Master Writing";
+            document.getElementById('speed-btn').style.display = 'none';
+
+            document.getElementById('sushi-view').classList.remove('active');
+            document.getElementById('writing-view').classList.add('active');
+
+            // Only include characters that 100% match Taiwan MOE stroke order
+            const eligibleWords = all26Words.filter(w => !stage5Excluded.has(w.char));
+            currentQueue = shuffle(eligibleWords).slice(0, STAGE5_COUNT);
+            orderIdx = 0;
+            loadWritingWord();
+        }
+
+        function drawStructureBackground(layout) {
+            const svg = document.getElementById('structure-bg');
+            if (layout === 'LR') {
+                svg.innerHTML = `
+                    <rect x="0" y="0" width="110" height="240" fill="#ebf8ff" opacity="0.55" />
+                    <rect x="110" y="0" width="130" height="240" fill="#fffaf0" opacity="0.65" />
+                    <line x1="110" y1="0" x2="110" y2="240" stroke="#4299e1" stroke-width="2.5" stroke-dasharray="8 6" />
+                    <line x1="0" y1="120" x2="240" y2="120" stroke="#cbd5e0" stroke-width="1" stroke-dasharray="4 4" />
+                    <text x="10" y="20" fill="#3182ce" font-size="11" font-weight="bold" opacity="0.75">LEFT</text>
+                    <text x="195" y="20" fill="#dd6b20" font-size="11" font-weight="bold" opacity="0.75">RIGHT</text>
+                `;
+            } else {
+                svg.innerHTML = `
+                    <rect x="0" y="0" width="240" height="115" fill="#ebf8ff" opacity="0.55" />
+                    <rect x="0" y="115" width="240" height="125" fill="#fffaf0" opacity="0.65" />
+                    <line x1="0" y1="115" x2="240" y2="115" stroke="#4299e1" stroke-width="2.5" stroke-dasharray="8 6" />
+                    <line x1="120" y1="0" x2="120" y2="240" stroke="#cbd5e0" stroke-width="1" stroke-dasharray="4 4" />
+                    <text x="10" y="20" fill="#3182ce" font-size="11" font-weight="bold" opacity="0.75">TOP</text>
+                    <text x="10" y="230" fill="#dd6b20" font-size="11" font-weight="bold" opacity="0.75">BOTTOM</text>
+                `;
+            }
+        }
+
+        function loadTaiwanCharData(char, onComplete) {
+            fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(char)}.json`)
+                .then(res => res.json())
+                .then(data => {
+                    const order = taiwanStrokeOrderMap[char];
+                    if (order && data.strokes && order.length === data.strokes.length) {
+                        data.strokes = order.map(i => data.strokes[i]);
+                        if (data.medians) {
+                            data.medians = order.map(i => data.medians[i]);
+                        }
+                    }
+                    onComplete(data);
+                })
+                .catch(() => {
+                    document.getElementById('write-status').innerText = "Unable to load character data. Check connection.";
+                });
+        }
+
+        function loadWritingWord() {
+            if (orderIdx >= currentQueue.length) {
+                endGame(true);
+                return;
+            }
+
+            const item = currentQueue[orderIdx];
+            traceVisible = false;
+            writeHintUsed = false;
+            document.getElementById('trace-btn').innerText = "👁️ Show Trace";
+
+            document.getElementById('write-pinyin').innerText = item.pinyin;
+            document.getElementById('write-meaning').innerText = `"${item.meaning}"`;
+            document.getElementById('write-layout-badge').innerText = item.layout === 'LR' ? 'Left → Right' : 'Top → Bottom';
+            document.getElementById('write-progress-badge').innerText = `${orderIdx + 1} / ${currentQueue.length}`;
+            document.getElementById('write-status').style.color = '#4a5568';
+            document.getElementById('write-status').innerText = "Listen and write the character stroke by stroke!";
+
+            drawStructureBackground(item.layout);
+
+            const targetEl = document.getElementById('writer-target');
+            targetEl.innerHTML = '';
+
+            if (typeof HanziWriter === 'undefined') {
+                document.getElementById('write-status').innerText = "Writing engine requires internet connection.";
+                return;
+            }
+
+            writerInstance = HanziWriter.create('writer-target', item.char, {
+                width: 240,
+                height: 240,
+                padding: 14,
+                showOutline: false,
+                showCharacter: false,
+                strokeColor: '#1a202c',
+                outlineColor: '#cbd5e0',
+                highlightColor: '#3182ce',
+                drawingColor: '#2d3748',
+                drawingWidth: 22,
+                showHintAfterMisses: 3,
+                highlightOnComplete: true,
+                charDataLoader: loadTaiwanCharData
+            });
+
+            startWriterQuiz(item);
+            setTimeout(() => speakText(item.char, 2), 260);
+        }
+
+        function startWriterQuiz(item) {
+            if (!writerInstance) return;
+            writerInstance.quiz({
+                onMistake: () => {
+                    playErrTone();
+                    mistakes++;
+                    document.getElementById('write-status').style.color = '#c53030';
+                    document.getElementById('write-status').innerText = "Oops! Check the stroke position or tap Show Trace.";
+                },
+                onCorrectStroke: () => {
+                    playPop();
+                    document.getElementById('write-status').style.color = '#2f855a';
+                    document.getElementById('write-status').innerText = "Great stroke! Keep going!";
+                },
+                onComplete: () => {
+                    playWinTone();
+                    score++;
+                    if (writeHintUsed) wrongRecords.push(`S5-trace:${item.char}`);
+                    updateHeaderProgress();
+                    speakText(item.char, 1);
+                    document.getElementById('write-status').style.color = '#2f855a';
+                    document.getElementById('write-status').innerText = `Perfect! You wrote "${item.char}" (${item.pinyin})!`;
+
+                    setTimeout(() => {
+                        orderIdx++;
+                        loadWritingWord();
+                    }, 1600);
+                }
+            });
+        }
+
+        function toggleTraceOutline() {
+            if (!writerInstance) return;
+            traceVisible = !traceVisible;
+            if (traceVisible) {
+                writeHintUsed = true;
+                writerInstance.showOutline();
+                document.getElementById('trace-btn').innerText = "🙈 Hide Trace";
+            } else {
+                writerInstance.hideOutline();
+                document.getElementById('trace-btn').innerText = "👁️ Show Trace";
+            }
+        }
+
+        function restartCurrentQuiz() {
+            if (!writerInstance || orderIdx >= currentQueue.length) return;
+            writerInstance.cancelQuiz();
+            startWriterQuiz(currentQueue[orderIdx]);
+            document.getElementById('write-status').style.color = '#4a5568';
+            document.getElementById('write-status').innerText = "Board cleared! Try writing again.";
+        }
+
+        /* ================= FULLSCREEN & SCORE PORTAL ================= */
+        function toggleFullScreen() {
+            const elem = document.documentElement;
+            const btn = document.getElementById('fullscreen-btn');
+            try {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (elem.requestFullscreen) elem.requestFullscreen();
+                    else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+                    btn.innerText = "✖ Exit";
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    btn.innerText = "⛶ Full";
+                }
+            } catch (e) {}
+        }
+
+        function endGame(isWin) {
+            isRunning = false;
+            stopSpeech();
+            if (timerInterval) clearInterval(timerInterval);
+            if (beltAnimId) cancelAnimationFrame(beltAnimId);
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-max').innerText = MAX_SCORE;
+            document.getElementById('final-time').innerText = document.getElementById('timer').innerText;
+            document.getElementById('final-mistakes').innerText = mistakes;
+            document.getElementById('final-cheer').innerText = finalCheers[Math.floor(Math.random() * finalCheers.length)];
+
+            const titleEl = document.getElementById('end-title');
+            if (isWin) {
+                titleEl.innerText = "🎉 Master Chef & Calligrapher!";
+                titleEl.style.color = "#2f855a";
+            } else {
+                titleEl.innerText = "🚪 Score Portal";
+                titleEl.style.color = "#c53030";
+            }
+            document.getElementById('end-overlay').style.display = 'flex';
+        }
+
+        function submitScore() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                alert("Please enter your name!");
+                return;
+            }
+            const btn = document.getElementById('submit-btn');
+            btn.innerText = "Submitting...";
+            btn.disabled = true;
+
+            const wrongDetail = wrongRecords.length > 0
+                ? `${mistakes} mistakes (${wrongRecords.join(', ')})`
+                : "Perfect";
+            const timeString = document.getElementById('timer').innerText;
+
+            const formData = new URLSearchParams();
+            formData.append('score', score);
+            formData.append('name', name);
+            formData.append('studentName', name);
+            formData.append('學生姓名', name);
+            formData.append('wrongAnswers', wrongDetail);
+            formData.append('mistakes', wrongDetail);
+            formData.append('錯題紀錄', wrongDetail);
+            formData.append('timeTaken', timeString);
+            formData.append('作答時間', timeString);
+            formData.append('gameName', '5-Stage Food & Writing Quest');
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: formData
+            }).then(() => {
+                document.getElementById('submit-status').style.color = "#38a169";
+                document.getElementById('submit-status').innerText = "✅ Score successfully sent to the teacher!";
+                document.getElementById('submit-area').style.display = "none";
+                document.getElementById('play-again-btn').style.display = "block";
+            }).catch(() => {
+                document.getElementById('submit-status').style.color = "#e53e3e";
+                document.getElementById('submit-status').innerText = "❌ Failed to submit. Please check your connection.";
+                btn.innerText = "Try Again";
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
