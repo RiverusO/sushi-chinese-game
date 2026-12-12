@@ -31,7 +31,7 @@
         }
 
         .kai {
-            font-family: "DFKai-SB", "BiauKai", "KaiTi", "STKaiti", "楷體", serif;
+            font-family: "DFKai-SB", "BiauKai", "KaiTi", "STKaiti", "楷體", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
         }
 
         /* Header */
@@ -204,12 +204,31 @@
             border-radius: 10px;
         }
 
+        .phonetic-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 4px 0;
+            flex-wrap: wrap;
+        }
+
         #pinyin-hint {
             font-size: clamp(1.35rem, 3.6vw, 1.85rem);
             font-weight: 800;
             color: #c53030;
             line-height: 1.15;
-            margin: 2px 0;
+        }
+
+        #zhuyin-hint {
+            font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+            font-weight: 800;
+            color: #2b6cb0;
+            background: #ebf8ff;
+            border: 2px solid #90cdf4;
+            padding: 2px 10px;
+            border-radius: 10px;
+            line-height: 1.15;
         }
 
         #meaning-hint {
@@ -221,10 +240,10 @@
         }
 
         #feedback-line {
-            font-size: 0.92rem;
+            font-size: 0.94rem;
             font-weight: bold;
             color: #2f855a;
-            min-height: 1.3em;
+            min-height: 1.35em;
             margin-top: 2px;
         }
 
@@ -331,17 +350,27 @@
             75% { transform: translateX(12px); }
         }
 
-        .clear-btn {
+        .tray-actions {
+            display: flex;
+            gap: 8px;
             margin-top: 8px;
-            background: #718096;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tray-btn {
             color: #ffffff;
             border: none;
             border-radius: 8px;
-            padding: 5px 14px;
-            font-size: 0.85rem;
+            padding: 5px 12px;
+            font-size: 0.82rem;
             font-weight: bold;
             cursor: pointer;
         }
+        .tray-btn:active { transform: scale(0.95); }
+        .clear-btn { background: #718096; }
+        .answer-btn { background: #805ad5; }
+        .skip-btn { background: #dd6b20; }
 
         /* Conveyor Belts */
         #conveyor-area {
@@ -405,6 +434,12 @@
         .plate-purple { background: #805ad5; border: 3px solid #d6bcfa; }
         .plate-picked { opacity: 0.22; pointer-events: none; }
 
+        .plate-hint-glow {
+            box-shadow: 0 0 18px 6px #fef08a !important;
+            border: 4px solid #fef08a !important;
+            z-index: 10;
+        }
+
         .plate-bounce {
             animation: plateReturn 0.4s ease;
         }
@@ -440,6 +475,16 @@
             font-size: 1.45rem;
             font-weight: 800;
             color: #c53030;
+        }
+
+        #write-zhuyin {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #2b6cb0;
+            background: #ebf8ff;
+            border: 2px solid #90cdf4;
+            padding: 2px 10px;
+            border-radius: 10px;
         }
 
         #write-meaning {
@@ -500,6 +545,7 @@
         }
         #trace-btn { background: #805ad5; }
         #rewrite-btn { background: #718096; }
+        #write-skip-btn { background: #dd6b20; }
 
         /* Modals & Stage Banner */
         .overlay {
@@ -690,7 +736,10 @@
                         <span class="layout-badge" id="layout-badge">Left → Right</span>
                         <span class="layout-badge" id="stage-progress-badge">1 / 7</span>
                     </div>
-                    <div id="pinyin-hint">pāi</div>
+                    <div class="phonetic-row">
+                        <span id="pinyin-hint">pāi</span>
+                        <span id="zhuyin-hint">ㄆㄞ</span>
+                    </div>
                     <div id="meaning-hint">Ready to serve!</div>
                     <div id="feedback-line"></div>
                 </div>
@@ -707,7 +756,11 @@
                         <div id="food-char" class="kai"></div>
                     </div>
                 </div>
-                <button type="button" class="clear-btn" onclick="clearAllSlots()">↺ Clear Tray</button>
+                <div class="tray-actions">
+                    <button type="button" class="tray-btn clear-btn" onclick="clearAllSlots()">↺ Clear</button>
+                    <button type="button" class="tray-btn answer-btn" onclick="showSushiAnswer()">💡 Answer</button>
+                    <button type="button" class="tray-btn skip-btn" onclick="skipSushiOrder()">⏭️ Skip</button>
+                </div>
             </div>
         </div>
 
@@ -723,6 +776,7 @@
         <div class="write-prompt-card">
             <button type="button" class="speak-btn" onclick="speakCurrent(2)">🔊 Listen ×2</button>
             <span id="write-pinyin"></span>
+            <span id="write-zhuyin"></span>
             <span id="write-meaning"></span>
             <span class="layout-badge" id="write-layout-badge">Left → Right</span>
             <span class="layout-badge" id="write-progress-badge">1 / 10</span>
@@ -738,6 +792,7 @@
         <div class="write-controls">
             <button type="button" class="w-btn" id="trace-btn" onclick="toggleTraceOutline()">👁️ Show Trace</button>
             <button type="button" class="w-btn" id="rewrite-btn" onclick="restartCurrentQuiz()">↺ Rewrite</button>
+            <button type="button" class="w-btn" id="write-skip-btn" onclick="skipWritingWord()">⏭️ Skip</button>
         </div>
     </div>
 
@@ -766,15 +821,17 @@
 
         // Strict Taiwan MOE stroke-order remapping
         const taiwanStrokeOrderMap = {
-            "右": [1, 0, 2, 3, 4],               // 橫 -> 撇 -> 口
             "玩": [0, 2, 1, 3, 4, 5, 6, 7],      // 王部: 橫 -> 豎 -> 橫 -> 提
             "海": [0, 1, 2, 3, 4, 5, 6, 7, 9, 8] // 每部: 兩點寫完後最後一筆寫橫
         };
 
+        // Characters whose top radical (𠂇) must strictly be Horizontal first, then Left-falling (先橫後撇)
+        const horizontalBeforePieChars = new Set(["左", "右", "友"]);
+
         // Excluded from Stage 5 writing because Hanzi Writer merges 阝 into 2 strokes (Taiwan MOE uses 3)
         const stage5Excluded = new Set(["啊", "陪"]);
 
-        // 26 characters (Traditional & Simplified identical) with Pinyin + English
+        // 26 characters (Traditional & Simplified identical) with Pinyin + Zhuyin + English
         const stageWordBanks = [
             {
                 pill: "Stage 1/5: Breakfast Stand",
@@ -786,13 +843,13 @@
                 customers: ["🐼", "🐰", "🐶", "🐱"],
                 foods: ["🥐", "🥞", "🍳", "🥪", "🥯", "🧇", "🥛"],
                 words: [
-                    { char: "拍", pinyin: "pāi", p1: "扌", p2: "白", layout: "LR", meaning: "to clap / pat" },
-                    { char: "左", pinyin: "zuǒ", p1: "𠂇", p2: "工", layout: "TB", meaning: "left" },
-                    { char: "右", pinyin: "yòu", p1: "𠂇", p2: "口", layout: "TB", meaning: "right" },
-                    { char: "你", pinyin: "nǐ", p1: "亻", p2: "尔", layout: "LR", meaning: "you" },
-                    { char: "他", pinyin: "tā", p1: "亻", p2: "也", layout: "LR", meaning: "he / him" },
-                    { char: "休", pinyin: "xiū", p1: "亻", p2: "木", layout: "LR", meaning: "to rest" },
-                    { char: "拿", pinyin: "ná", p1: "合", p2: "手", layout: "TB", meaning: "to take / hold" }
+                    { char: "拍", pinyin: "pāi", zhuyin: "ㄆㄞ", p1: "扌", p2: "白", layout: "LR", meaning: "to clap / pat" },
+                    { char: "左", pinyin: "zuǒ", zhuyin: "ㄗㄨㄛˇ", p1: "𠂇", p2: "工", layout: "TB", meaning: "left" },
+                    { char: "右", pinyin: "yòu", zhuyin: "ㄧㄡˋ", p1: "𠂇", p2: "口", layout: "TB", meaning: "right" },
+                    { char: "你", pinyin: "nǐ", zhuyin: "ㄋㄧˇ", p1: "亻", p2: "尔", layout: "LR", meaning: "you" },
+                    { char: "他", pinyin: "tā", zhuyin: "ㄊㄚ", p1: "亻", p2: "也", layout: "LR", meaning: "he / him" },
+                    { char: "休", pinyin: "xiū", zhuyin: "ㄒㄧㄡ", p1: "亻", p2: "木", layout: "LR", meaning: "to rest" },
+                    { char: "拿", pinyin: "ná", zhuyin: "ㄋㄚˊ", p1: "合", p2: "手", layout: "TB", meaning: "to take / hold" }
                 ]
             },
             {
@@ -805,11 +862,11 @@
                 customers: ["🦊", "🐻", "🐨", "🐸"],
                 foods: ["🍣", "🍙", "🍤", "🍥", "🍡"],
                 words: [
-                    { char: "的", pinyin: "de", p1: "白", p2: "勺", layout: "LR", meaning: "possessive ('s / of)" },
-                    { char: "分", pinyin: "fēn", p1: "八", p2: "刀", layout: "TB", meaning: "to divide / minute" },
-                    { char: "好", pinyin: "hǎo", p1: "女", p2: "子", layout: "LR", meaning: "good" },
-                    { char: "啊", pinyin: "a", p1: "口", p2: "阿", layout: "LR", meaning: "ah! (exclamation)" },
-                    { char: "多", pinyin: "duō", p1: "夕", p2: "夕", layout: "TB", meaning: "many / much" }
+                    { char: "的", pinyin: "de", zhuyin: "˙ㄉㄜ", p1: "白", p2: "勺", layout: "LR", meaning: "possessive ('s / of)" },
+                    { char: "分", pinyin: "fēn", zhuyin: "ㄈㄣ", p1: "八", p2: "刀", layout: "TB", meaning: "to divide / minute" },
+                    { char: "好", pinyin: "hǎo", zhuyin: "ㄏㄠˇ", p1: "女", p2: "子", layout: "LR", meaning: "good" },
+                    { char: "啊", pinyin: "a", zhuyin: "ㄚ", p1: "口", p2: "阿", layout: "LR", meaning: "ah! (exclamation)" },
+                    { char: "多", pinyin: "duō", zhuyin: "ㄉㄨㄛ", p1: "夕", p2: "夕", layout: "TB", meaning: "many / much" }
                 ]
             },
             {
@@ -822,15 +879,15 @@
                 customers: ["🦁", "🐯", "🐮", "🐷"],
                 foods: ["🍜", "🥟", "🍱", "🍛", "🍢", "🍲", "🍗", "🍚", "🧋"],
                 words: [
-                    { char: "秋", pinyin: "qiū", p1: "禾", p2: "火", layout: "LR", meaning: "autumn / fall" },
-                    { char: "和", pinyin: "hé", p1: "禾", p2: "口", layout: "LR", meaning: "and / with" },
-                    { char: "玩", pinyin: "wán", p1: "王", p2: "元", layout: "LR", meaning: "to play" },
-                    { char: "陪", pinyin: "péi", p1: "阝", p2: "咅", layout: "LR", meaning: "to accompany" },
-                    { char: "到", pinyin: "dào", p1: "至", p2: "刂", layout: "LR", meaning: "to arrive" },
-                    { char: "海", pinyin: "hǎi", p1: "氵", p2: "每", layout: "LR", meaning: "sea / ocean" },
-                    { char: "朋", pinyin: "péng", p1: "月", p2: "月", layout: "LR", meaning: "friend" },
-                    { char: "友", pinyin: "yǒu", p1: "𠂇", p2: "又", layout: "TB", meaning: "friend" },
-                    { char: "起", pinyin: "qǐ", p1: "走", p2: "巳", layout: "LR", meaning: "to rise / get up" }
+                    { char: "秋", pinyin: "qiū", zhuyin: "ㄑㄧㄡ", p1: "禾", p2: "火", layout: "LR", meaning: "autumn / fall" },
+                    { char: "和", pinyin: "hé", zhuyin: "ㄏㄜˊ", p1: "禾", p2: "口", layout: "LR", meaning: "and / with" },
+                    { char: "玩", pinyin: "wán", zhuyin: "ㄨㄢˊ", p1: "王", p2: "元", layout: "LR", meaning: "to play" },
+                    { char: "陪", pinyin: "péi", zhuyin: "ㄆㄟˊ", p1: "阝", p2: "咅", layout: "LR", meaning: "to accompany" },
+                    { char: "到", pinyin: "dào", zhuyin: "ㄉㄠˋ", p1: "至", p2: "刂", layout: "LR", meaning: "to arrive" },
+                    { char: "海", pinyin: "hǎi", zhuyin: "ㄏㄞˇ", p1: "氵", p2: "每", layout: "LR", meaning: "sea / ocean" },
+                    { char: "朋", pinyin: "péng", zhuyin: "ㄆㄥˊ", p1: "月", p2: "月", layout: "LR", meaning: "friend" },
+                    { char: "友", pinyin: "yǒu", zhuyin: "ㄧㄡˇ", p1: "𠂇", p2: "又", layout: "TB", meaning: "friend" },
+                    { char: "起", pinyin: "qǐ", zhuyin: "ㄑㄧˇ", p1: "走", p2: "巳", layout: "LR", meaning: "to rise / get up" }
                 ]
             },
             {
@@ -843,11 +900,11 @@
                 customers: ["👑", "🦄", "🐉", "🦉"],
                 foods: ["🦞", "🥩", "🎂", "🍰", "🍨"],
                 words: [
-                    { char: "拉", pinyin: "lā", p1: "扌", p2: "立", layout: "LR", meaning: "to pull" },
-                    { char: "看", pinyin: "kàn", p1: "龵", p2: "目", layout: "TB", meaning: "to look / watch" },
-                    { char: "找", pinyin: "zhǎo", p1: "扌", p2: "戈", layout: "LR", meaning: "to look for / find" },
-                    { char: "青", pinyin: "qīng", p1: "龶", p2: "月", layout: "TB", meaning: "green / blue-green" },
-                    { char: "蛙", pinyin: "wā", p1: "虫", p2: "圭", layout: "LR", meaning: "frog" }
+                    { char: "拉", pinyin: "lā", zhuyin: "ㄌㄚ", p1: "扌", p2: "立", layout: "LR", meaning: "to pull" },
+                    { char: "看", pinyin: "kàn", zhuyin: "ㄎㄢˋ", p1: "龵", p2: "目", layout: "TB", meaning: "to look / watch" },
+                    { char: "找", pinyin: "zhǎo", zhuyin: "ㄓㄠˇ", p1: "扌", p2: "戈", layout: "LR", meaning: "to look for / find" },
+                    { char: "青", pinyin: "qīng", zhuyin: "ㄑㄧㄥ", p1: "龶", p2: "月", layout: "TB", meaning: "green / blue-green" },
+                    { char: "蛙", pinyin: "wā", zhuyin: "ㄨㄚ", p1: "虫", p2: "圭", layout: "LR", meaning: "frog" }
                 ]
             }
         ];
@@ -1104,6 +1161,7 @@
             avatarEl.classList.remove('customer-happy');
 
             document.getElementById('pinyin-hint').innerText = order.pinyin;
+            document.getElementById('zhuyin-hint').innerText = order.zhuyin;
             document.getElementById('meaning-hint').innerText = `"${order.meaning}"`;
             document.getElementById('layout-badge').innerText = order.layout === 'LR' ? 'Left → Right' : 'Top → Bottom';
             document.getElementById('stage-progress-badge').innerText = `${orderIdx + 1} / ${currentQueue.length}`;
@@ -1234,6 +1292,32 @@
             renderSlots();
         }
 
+        function showSushiAnswer() {
+            if (isProcessing || orderIdx >= currentQueue.length) return;
+            const order = currentQueue[orderIdx];
+            const feedbackEl = document.getElementById('feedback-line');
+            feedbackEl.style.color = '#6b46c1';
+            feedbackEl.innerHTML = `💡 Answer: <span class="kai" style="font-size:1.15rem;">${order.char} = ${order.p1} + ${order.p2}</span>`;
+
+            const allPlates = [...topPlates, ...bottomPlates];
+            allPlates.forEach(p => {
+                if (p.char === order.p1 || p.char === order.p2) {
+                    p.el.classList.add('plate-hint-glow');
+                }
+            });
+            wrongRecords.push(`S${currentStage + 1}-hint:${order.char}`);
+        }
+
+        function skipSushiOrder() {
+            if (isProcessing || orderIdx >= currentQueue.length) return;
+            const order = currentQueue[orderIdx];
+            stopSpeech();
+            mistakes++;
+            wrongRecords.push(`S${currentStage + 1}-skip:${order.char}`);
+            orderIdx++;
+            loadSushiOrder();
+        }
+
         function checkSushiOrder() {
             const stageCfg = stageWordBanks[currentStage];
             const order = currentQueue[orderIdx];
@@ -1293,7 +1377,6 @@
             document.getElementById('sushi-view').classList.remove('active');
             document.getElementById('writing-view').classList.add('active');
 
-            // Only include characters that 100% match Taiwan MOE stroke order
             const eligibleWords = all26Words.filter(w => !stage5Excluded.has(w.char));
             currentQueue = shuffle(eligibleWords).slice(0, STAGE5_COUNT);
             orderIdx = 0;
@@ -1327,6 +1410,7 @@
             fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(char)}.json`)
                 .then(res => res.json())
                 .then(data => {
+                    // 1. Apply explicit Taiwan MOE remapping (玩, 海)
                     const order = taiwanStrokeOrderMap[char];
                     if (order && data.strokes && order.length === data.strokes.length) {
                         data.strokes = order.map(i => data.strokes[i]);
@@ -1334,10 +1418,23 @@
                             data.medians = order.map(i => data.medians[i]);
                         }
                     }
+
+                    // 2. Geometrically guarantee 先橫後撇 (Horizontal before Left-falling) for 左, 右, 友
+                    if (horizontalBeforePieChars.has(char) && data.medians && data.medians.length >= 2) {
+                        const m0 = data.medians[0];
+                        const m1 = data.medians[1];
+                        const dx0 = m0[m0.length - 1][0] - m0[0][0];
+                        const dx1 = m1[m1.length - 1][0] - m1[0][0];
+                        if (dx0 < 0 && dx1 > 0) {
+                            [data.strokes[0], data.strokes[1]] = [data.strokes[1], data.strokes[0]];
+                            [data.medians[0], data.medians[1]] = [data.medians[1], data.medians[0]];
+                        }
+                    }
+
                     onComplete(data);
                 })
                 .catch(() => {
-                    document.getElementById('write-status').innerText = "Unable to load character data. Check connection.";
+                    document.getElementById('write-status').innerText = "Unable to load character data. Tap Skip to continue.";
                 });
         }
 
@@ -1353,6 +1450,7 @@
             document.getElementById('trace-btn').innerText = "👁️ Show Trace";
 
             document.getElementById('write-pinyin').innerText = item.pinyin;
+            document.getElementById('write-zhuyin').innerText = item.zhuyin;
             document.getElementById('write-meaning').innerText = `"${item.meaning}"`;
             document.getElementById('write-layout-badge').innerText = item.layout === 'LR' ? 'Left → Right' : 'Top → Bottom';
             document.getElementById('write-progress-badge').innerText = `${orderIdx + 1} / ${currentQueue.length}`;
@@ -1410,7 +1508,7 @@
                     updateHeaderProgress();
                     speakText(item.char, 1);
                     document.getElementById('write-status').style.color = '#2f855a';
-                    document.getElementById('write-status').innerText = `Perfect! You wrote "${item.char}" (${item.pinyin})!`;
+                    document.getElementById('write-status').innerText = `Perfect! You wrote "${item.char}" (${item.pinyin} / ${item.zhuyin})!`;
 
                     setTimeout(() => {
                         orderIdx++;
@@ -1439,6 +1537,17 @@
             startWriterQuiz(currentQueue[orderIdx]);
             document.getElementById('write-status').style.color = '#4a5568';
             document.getElementById('write-status').innerText = "Board cleared! Try writing again.";
+        }
+
+        function skipWritingWord() {
+            if (orderIdx >= currentQueue.length) return;
+            const item = currentQueue[orderIdx];
+            stopSpeech();
+            if (writerInstance) writerInstance.cancelQuiz();
+            mistakes++;
+            wrongRecords.push(`S5-skip:${item.char}`);
+            orderIdx++;
+            loadWritingWord();
         }
 
         /* ================= FULLSCREEN & SCORE PORTAL ================= */
